@@ -56,4 +56,4 @@ gradlew.bat build -PjiujiuVersions=v26_2,v26_3 --console=plain --max-workers=2 -
 
 ## 运行边界
 
-Folia 骑人和抱起仍要求已有的 Luminol/Shiroha/Mizuki `EntityTeleportAsyncEvent` 能力；缺失时安全关闭这两项功能，保留其他动作。普通 Paper 路径使用 Paper 传送监听。升级插件请停服更换 JAR 并完整重启；`/carry reload` 仅重载抱起配置。本地完成构建与240项行为/协议检查，用户随后确认Mizuki 26.2实际运行正常；未独立验收26.3客户端或其他核心。
+Folia 骑人和抱起优先使用 EntityTeleportAsyncEvent。缺失时仅对 JiuJiuCore 26.2 ac9ac04、acf4ab6 使用原生乘客迁移，其余构建安全关闭这两项功能，保留其他动作。普通 Paper 路径使用 Paper 传送监听。升级插件请停服更换 JAR 并完整重启；`/carry reload` 仅重载抱起配置。本地完成构建与240项行为/协议检查，用户随后确认Mizuki 26.2实际运行正常；未独立验收26.3客户端或其他核心。

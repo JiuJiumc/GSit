@@ -223,5 +223,12 @@ public final class MergeRegressionTest {
         }
         for(String name:List.of("dev.geco.gsit.GSitMain","dev.geco.gsit.event.PlayerSitEventHandler","dev.geco.gsit.event.SitEventHandler","dev.geco.gsit.service.TaskService")) Class.forName(name,false,MergeRegressionTest.class.getClassLoader());
     }
-    public static void main(String[]args)throws Exception {stacks();carry();commandAndMenu();jar();checks+=StrictRegressionTest.run();checks+=MenuRegressionTest.run();checks+=CarryInputRegressionTest.run();checks+=CarryProtocolLayoutTest.run();checks+=MobCarryRegressionTest.run();checks+=cn.jiujiu.gsit.ActionMenuDefaultsTest.run();checks+=dev.geco.gsit.service.UpdateRegressionTest.run();checks+=dev.geco.gsit.service.UpstreamAlignmentTest.run();checks+=dev.geco.gsit.service.ReceivePreferenceTest.run();System.out.println("PASS "+checks+" behavioral checks");}
+    public static void main(String[]args)throws Exception {
+        check(CarryModule.verifiedPassengerTransport("jiujiu:core", "26.2", "ac9ac04"), "26.2 passenger migration");
+        check(!CarryModule.verifiedPassengerTransport("jiujiu:core", "26.2", "ac9ac040"), "reject partial match");
+        check(CarryModule.verifiedPassengerTransport("jiujiu:core", "26.2", "acf4ab6"), "TPS passenger migration");
+        check(!CarryModule.verifiedPassengerTransport("other:core", "26.2", "acf4ab6"), "guard other brands");
+        check(!CarryModule.verifiedPassengerTransport("jiujiu:core", "26.3", "acf4ab6"), "guard other versions");
+        check(!CarryModule.verifiedPassengerTransport("jiujiu:core", "26.2", ""), "guard missing revision");
+        stacks();carry();commandAndMenu();jar();checks+=StrictRegressionTest.run();checks+=MenuRegressionTest.run();checks+=CarryInputRegressionTest.run();checks+=CarryProtocolLayoutTest.run();checks+=MobCarryRegressionTest.run();checks+=cn.jiujiu.gsit.ActionMenuDefaultsTest.run();checks+=dev.geco.gsit.service.UpdateRegressionTest.run();checks+=dev.geco.gsit.service.UpstreamAlignmentTest.run();checks+=dev.geco.gsit.service.ReceivePreferenceTest.run();System.out.println("PASS "+checks+" behavioral checks");}
 }

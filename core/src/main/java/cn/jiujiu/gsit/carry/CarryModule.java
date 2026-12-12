@@ -39,11 +39,13 @@ public final class CarryModule implements Listener, CommandExecutor, TabComplete
     private final NamespacedKey migrated = Objects.requireNonNull(NamespacedKey.fromString("gsit:jiujiu-interaction-migrated"));
     private volatile boolean active = true;
     private final boolean nativeTeleportHook;
+    private final boolean nativePassengerTransport;
     private static final LegacyComponentSerializer COLORS = LegacyComponentSerializer.legacyAmpersand();
 
     CarryModule(GSitMain plugin, boolean nativeTeleportHook) throws Exception {
         this.plugin = plugin;
         this.nativeTeleportHook = nativeTeleportHook;
+        nativePassengerTransport = !nativeTeleportHook && plugin.isFoliaServer() && supportsPassengerTransport();
         scheduler = new TaskScheduler(plugin);
         if (!new File(plugin.getDataFolder(), "jiujiu-carry.yml").exists()) plugin.saveResource("jiujiu-carry.yml", false);
         settings = readSettings();
@@ -67,12 +69,14 @@ public final class CarryModule implements Listener, CommandExecutor, TabComplete
                 module.bridges.add(new NativeTeleportListener(module));
                 plugin.getLogger().info("已启用旧版原生传送前拆乘保护（EntityTeleportAsyncEvent）。");
             }
-            else if (!plugin.isFoliaServer()) module.bridges.add(new PaperTeleportListener(module));
+            else if (module.nativePassengerTransport) {
+                plugin.getLogger().info("已启用 JiuJiuCore 26.2 原生乘客迁移保护。");
+            } else if (!plugin.isFoliaServer()) module.bridges.add(new PaperTeleportListener(module));
             else plugin.getLogger().severe("当前 Folia 核心缺少已核验的传送前事件，已安全禁用骑人和抱起；坐下等原动作不受影响。");
             module.bridges.forEach(listener -> plugin.getServer().getPluginManager().registerEvents(listener, plugin));
             PluginCommand command = Objects.requireNonNull(plugin.getCommand("jiujiuqi"));
             command.setExecutor(module); command.setTabCompleter(module);
-            plugin.getLogger().info("已合并抱起与投掷，普通骑乘由 GSit 处理。");
+            if (module.teleportSafe()) plugin.getLogger().info("已合并抱起与投掷，普通骑乘由 GSit 处理。");
         } catch (Exception e) {
             disable();
             throw new IllegalStateException("抱起模块启动失败", e);
@@ -115,7 +119,20 @@ public final class CarryModule implements Listener, CommandExecutor, TabComplete
     public static void endSafetyDetach(Set<UUID> ids) {
         CarryModule m = instance; if (m != null) m.teleportDetach.removeAll(ids);
     }
-    private boolean teleportSafe() { return nativeTeleportHook || !plugin.isFoliaServer(); }
+    private static boolean supportsPassengerTransport() {
+        var build = io.papermc.paper.ServerBuildInfo.buildInfo();
+        return verifiedPassengerTransport(build.brandId().asString(), build.minecraftVersionId(),
+                build.gitCommit().orElse(""));
+    }
+
+    static boolean verifiedPassengerTransport(String brand, String minecraft, String commit) {
+        return "jiujiu:core".equals(brand) && "26.2".equals(minecraft)
+                && ("ac9ac04".equals(commit) || "acf4ab6".equals(commit));
+    }
+
+    private boolean teleportSafe() {
+        return nativeTeleportHook || nativePassengerTransport || !plugin.isFoliaServer();
+    }
     private boolean busy(Player p) { return service.held(p) || service.tracked(p); }
     Settings settings() { return settings; }
     Logger getLogger() { return plugin.getLogger(); }
@@ -386,6 +403,9 @@ public final class CarryModule implements Listener, CommandExecutor, TabComplete
     public void join(PlayerJoinEvent event) { migratePreference(event.getPlayer()); }
     @EventHandler(priority = EventPriority.MONITOR)
     public void remove(com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent event) {
+        // Migration temporarily removes the passenger tree. The owner task validates it after
+        // restoration and forgets the session on retirement if the carrier actually disappears.
+        if (nativePassengerTransport) return;
         if (event.getEntity() instanceof Player p && service.syncingPassenger(p.getUniqueId())) return;
         service.removed(event.getEntity());
     }

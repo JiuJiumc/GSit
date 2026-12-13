@@ -225,6 +225,7 @@ public final class MergeRegressionTest {
     }
     public static void main(String[]args)throws Exception {
         check(CarryModule.verifiedPassengerTransport("jiujiu:core", "26.2", "ac9ac04"), "26.2 passenger migration");
+        check(CarryModule.verifiedPassengerTransport("jiujiu:core", "26.2", "ac9c4cd"), "December 26.2 passenger migration");
         check(!CarryModule.verifiedPassengerTransport("jiujiu:core", "26.2", "ac9ac040"), "reject partial match");
         check(CarryModule.verifiedPassengerTransport("jiujiu:core", "26.2", "acf4ab6"), "TPS passenger migration");
         check(!CarryModule.verifiedPassengerTransport("other:core", "26.2", "acf4ab6"), "guard other brands");

@@ -127,7 +127,7 @@ public final class CarryModule implements Listener, CommandExecutor, TabComplete
 
     static boolean verifiedPassengerTransport(String brand, String minecraft, String commit) {
         return "jiujiu:core".equals(brand) && "26.2".equals(minecraft)
-                && ("ac9ac04".equals(commit) || "acf4ab6".equals(commit));
+                && ("ac9ac04".equals(commit) || "acf4ab6".equals(commit) || "ac9c4cd".equals(commit));
     }
 
     private boolean teleportSafe() {
